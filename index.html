@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Quiet">
   <script>
   (function(){
@@ -58,7 +58,7 @@ body{
     radial-gradient(900px 650px at 100% 0%, #1B2521 0%, transparent 50%),
     radial-gradient(900px 800px at 70% 110%, #241E2C 0%, transparent 55%),
     var(--paper);
-  min-height:100vh; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  min-height:100vh;min-height:100dvh; -webkit-font-smoothing:antialiased; overflow-x:hidden;
 }
 .app{max-width:720px; margin:0 auto; padding:26px 20px 120px; position:relative}
 
@@ -237,7 +237,7 @@ textarea::placeholder,input::placeholder{color:var(--ink-faint)}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
 
 /* bottom nav */
-.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(26,22,19,.86);backdrop-filter:blur(14px);
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(26,22,19,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:100}
 .nav .app{padding:0}
 .nav-inner{max-width:720px;margin:0 auto;width:100%;display:flex;justify-content:space-around}
@@ -1354,6 +1354,28 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 document.getElementById('diaryDate').textContent=fmtToday();
 renderAll();
 if(!state.onboarded) setTimeout(openOnboarding,400);
+</script>
+
+<!-- Storage-blocked notice: shows only when on-device saving is unavailable (e.g. Private Browsing). Added for iPad/Safari support. -->
+<script>
+(function(){
+  function canStore(){
+    try{ var k='__quiet_storage_probe'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; }
+    catch(e){ return false; }
+  }
+  function showBanner(){
+    if(document.getElementById('quietStorageWarn')) return;
+    var bar=document.createElement('div');
+    bar.id='quietStorageWarn';
+    bar.setAttribute('role','alert');
+    bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:520px;margin:0 auto;padding:14px 16px;background:#1E1A16;color:#EDE6DA;border:1px solid #3a332c;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.45);font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45';
+    bar.innerHTML='<div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;line-height:1">🔒</div><div style="flex:1"><strong style="font-weight:600">Your entries won’t be saved on this device.</strong><br>This usually means Private Browsing is on, or your browser is blocking on-device storage. To keep your journal, turn off Private Browsing — or use <em>Export backup</em> before you close the page.</div><button aria-label="Dismiss" style="background:none;border:none;font-size:18px;cursor:pointer;color:#9a9186;line-height:1;padding:0 2px">×</button></div>';
+    bar.querySelector('button').addEventListener('click',function(){ bar.remove(); });
+    document.body.appendChild(bar);
+  }
+  function run(){ if(!canStore()) showBanner(); }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }
+})();
 </script>
 </body>
 </html>
